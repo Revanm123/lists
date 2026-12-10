@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(npm *)", "Bash(npx *)", "Bash(node *)", "Bash(python *)", "Bash(pip install *)", "Bash(pytest*)",
+      "Bash(git init*)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)", "Bash(git add*)", "Bash(git commit*)",
+      "Bash(mkdir *)", "Bash(ls*)", "Bash(dir*)", "Bash(curl http://localhost*)"
+    ],
+    "deny": [
+      "Bash(git push*)", "Bash(rm *)", "Bash(del *)", "Bash(rmdir *)", "Bash(Remove-Item*)", "Read(./.env*)"
+    ]
+  }
+}
