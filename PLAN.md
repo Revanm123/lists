@@ -57,21 +57,21 @@ shell that persists it to `localStorage`, and one stylesheet of tokens.
 
 Each logic task is: write the tests, run them and see them fail, implement, see them pass, commit.
 
-- [ ] **1. Scaffold** (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`).
-- [ ] **2. Model and capture.** `parseCapture(raw, fallback: Kind): {kind,text,tags} | null`.
+- [x] **1. Scaffold** (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`).
+- [x] **2. Model and capture.** `parseCapture(raw, fallback: Kind): {kind,text,tags} | null`.
       Tests: each prefix; fallback kind; empty and prefix-only give null; `C#`, `#1` are not tags.
-- [ ] **3. Ops.** `addItem`, `updateItem`, `toggleDone`, `removeItem`, `promote(items,id,kind): {items,newId}`,
+- [x] **3. Ops.** `addItem`, `updateItem`, `toggleDone`, `removeItem`, `promote(items,id,kind): {items,newId}`,
       `moveTo(items,id,targetId,'before'|'after')`, `moveStep(items,visibleIds,id,-1|1)`.
       Tests: backlink and tags copied; promoting twice returns the first; delete re-attaches replies;
       reorder at the ends is a no-op.
-- [ ] **4. Threads.** `canLink(items,childId,parentId)`, `link`, `unlink`, `reply`, `buildThreads(items): ThreadNode[]`.
+- [x] **4. Threads.** `canLink(items,childId,parentId)`, `link`, `unlink`, `reply`, `buildThreads(items): ThreadNode[]`.
       Tests: self and descendant links refused; reply inherits tags; roots with replies only.
-- [ ] **5. Undo.** `makeUndo(label,prev,next): UndoEntry`, `applyUndo(items,entry)`.
+- [x] **5. Undo.** `makeUndo(label,prev,next): UndoEntry`, `applyUndo(items,entry)`.
       Tests: restores position; keeps later edits; reverts clear-all.
-- [ ] **6. Storage.** `parseData(json): ParseResult`, `load(store)`, `save(store,items)`, `toJSON`, `toMarkdown`.
+- [x] **6. Storage.** `parseData(json): ParseResult`, `load(store)`, `save(store,items)`, `toJSON`, `toMarkdown`.
       Tests: round-trip; v1 migration; empty, corrupt, newer, throwing store; cycles and dangling refs repaired.
-- [ ] **7. Select and sample.** `todayGroups`, `wishGroups`, `search(items,query,tag)`; sample set marked `sample: true`.
-- [ ] **8. UI.** Capture bar, five views, row editing, drag and keyboard reorder, palette, toast, theme.
-- [ ] **9. Review loop.** `scripts/shots.mjs`: every view at 375 and 1280, light and dark; at least two passes.
-- [ ] **10. Verify and document.** `npm test`, `npm run build`, dev server curl; README, DEMO, SUBMISSION,
+- [x] **7. Select and sample.** `todayGroups`, `wishGroups`, `search(items,query,tag)`; sample set marked `sample: true`.
+- [x] **8. UI.** Capture bar, five views, row editing, drag and keyboard reorder, palette, toast, theme.
+- [x] **9. Review loop.** `scripts/shots.mjs`: every view at 375 and 1280, light and dark; at least two passes.
+- [x] **10. Verify and document.** `npm test`, `npm run build`, dev server curl; README, DEMO, SUBMISSION,
       ASSUMPTIONS, FRICTION.
