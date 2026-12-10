@@ -8,6 +8,9 @@ export interface UndoEntry {
   /** Fields the action changed, as they were and as it left them. */
   changed: { id: string; before: Partial<Item>; after: Partial<Item> }[];
   added: string[];
+  /** The whole list either side, for an exact restore if nothing else happened. */
+  prev: Item[];
+  next: Item[];
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -15,7 +18,8 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function makeUndo(label: string, prev: Item[], next: Item[]): UndoEntry {
   const nextById = new Map(next.map((i) => [i.id, i]));
   const prevIds = new Set(prev.map((i) => i.id));
-  const entry: UndoEntry = { label, removed: [], changed: [], added: next.filter((i) => !prevIds.has(i.id)).map((i) => i.id) };
+  const added = next.filter((i) => !prevIds.has(i.id)).map((i) => i.id);
+  const entry: UndoEntry = { label, removed: [], changed: [], added, prev, next };
   prev.forEach((old, index) => {
     const now = nextById.get(old.id);
     if (!now) {
@@ -37,6 +41,7 @@ export function makeUndo(label: string, prev: Item[], next: Item[]): UndoEntry {
 
 /** Reverses one action while leaving anything done since then in place. */
 export function applyUndo(items: Item[], entry: UndoEntry): Item[] {
+  if (same(items, entry.next)) return entry.prev;
   const added = new Set(entry.added);
   const out = items
     .filter((i) => !added.has(i.id))

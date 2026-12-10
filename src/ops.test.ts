@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeItem, type Item } from './model';
-import { addItem, moveStep, moveTo, promote, removeItem, toggleDone, updateItem } from './ops';
+import { addItem, clearSample, moveStep, moveTo, promote, removeItem, toggleDone, updateItem } from './ops';
 
 const t = (id: string, extra: Partial<Item> = {}) => makeItem('task', id, { id, ...extra });
 const th = (id: string, extra: Partial<Item> = {}) => makeItem('thought', id, { id, ...extra });
@@ -79,5 +79,17 @@ describe('reorder', () => {
   it('does nothing at the ends', () => {
     expect(moveStep(items, ['a', 'b', 'c'], 'a', -1)).toBe(items);
     expect(moveStep(items, ['a', 'b', 'c'], 'c', 1)).toBe(items);
+  });
+});
+
+describe('clearSample', () => {
+  it('removes examples and keeps your replies to them', () => {
+    const next = clearSample([th('ex', { sample: true }), th('mine', { parentId: 'ex', relation: 'but' })]);
+    expect(ids(next)).toEqual(['mine']);
+    expect(next[0].parentId).toBeUndefined();
+  });
+  it('returns the same list when there is nothing to clear', () => {
+    const items = [t('a')];
+    expect(clearSample(items)).toBe(items);
   });
 });

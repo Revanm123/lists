@@ -55,3 +55,6 @@ export function moveStep(items: Item[], visibleIds: string[], id: string, step: 
   if (!visibleIds.includes(id) || neighbour === undefined) return items;
   return moveTo(items, id, neighbour, step < 0 ? 'before' : 'after');
 }
+
+export const clearSample = (items: Item[]): Item[] =>
+  items.filter((i) => i.sample).reduce((list, i) => removeItem(list, i.id), items);

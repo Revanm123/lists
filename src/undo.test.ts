@@ -31,6 +31,11 @@ describe('undo', () => {
     const prev = [t('a'), t('b')];
     expect(applyUndo([], makeUndo('Cleared', prev, []))).toEqual(prev);
   });
+  it('restores the old order when nothing has changed since', () => {
+    const prev = [t('a'), t('b'), t('c')];
+    const next = [t('c'), t('a')].map((i) => ({ ...i, createdAt: 1 }));
+    expect(applyUndo(next, makeUndo('Imported', prev, next))).toEqual(prev);
+  });
   it('removes what an action added', () => {
     const prev = [t('a')];
     const next = [t('z')];

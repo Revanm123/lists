@@ -7,7 +7,7 @@ export const BACKUP_KEY = 'lists.backup';
 export const SCHEMA_VERSION = 2;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
-export type ParseResult = { ok: true; items: Item[] } | { ok: false; reason: 'unreadable' | 'newer' };
+export type ParseResult = { ok: true; items: Item[]; skipped?: number } | { ok: false; reason: 'unreadable' | 'newer' };
 export type LoadStatus = 'fresh' | 'ok' | 'corrupt' | 'newer' | 'unavailable';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -84,7 +84,9 @@ export function parseData(json: string): ParseResult {
   const items = migrate(data.version, data.items)
     .map(readItem)
     .filter((i): i is Item => i !== null);
-  return { ok: true, items: sanitize(items) };
+  const kept = sanitize(items);
+  const skipped = data.items.length - kept.length;
+  return skipped ? { ok: true, items: kept, skipped } : { ok: true, items: kept };
 }
 
 export const toJSON = (items: Item[]) => JSON.stringify({ version: SCHEMA_VERSION, items }, null, 2);
@@ -98,15 +100,15 @@ export function load(store: Store): { status: LoadStatus; items: Item[] } {
   }
   if (raw === null) return { status: 'fresh', items: sampleItems(todayISO()) };
   const result = parseData(raw);
-  if (result.ok) return { status: 'ok', items: result.items };
-  if (result.reason === 'newer') return { status: 'newer', items: [] };
+  if (result.ok && !result.skipped) return { status: 'ok', items: result.items };
+  if (!result.ok && result.reason === 'newer') return { status: 'newer', items: [] };
   try {
     store.setItem(BACKUP_KEY, raw);
   } catch {
     // Nothing more we can do; treat it like newer data and leave the original alone.
     return { status: 'newer', items: [] };
   }
-  return { status: 'corrupt', items: [] };
+  return { status: 'corrupt', items: result.ok ? result.items : [] };
 }
 
 export function save(store: Store, items: Item[]): boolean {

@@ -93,6 +93,14 @@ describe('load and save', () => {
     expect(load(store)).toEqual({ status: 'corrupt', items: [] });
     expect(store.data[BACKUP_KEY]).toBe('{broken');
   });
+  it('backs up the original when only some items are readable', () => {
+    const raw = JSON.stringify({ version: 2, items: [{ id: 'a', kind: 'task', text: 'fine' }, { id: 'b', kind: 'task' }] });
+    const store = memory({ [STORAGE_KEY]: raw });
+    const loaded = load(store);
+    expect(loaded.status).toBe('corrupt');
+    expect(loaded.items).toHaveLength(1);
+    expect(store.data[BACKUP_KEY]).toBe(raw);
+  });
   it('flags newer data so it is not overwritten', () => {
     const store = memory({ [STORAGE_KEY]: JSON.stringify({ version: 99, items: [] }) });
     expect(load(store).status).toBe('newer');

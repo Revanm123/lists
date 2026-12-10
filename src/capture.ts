@@ -23,9 +23,11 @@ export function splitTags(raw: string): { text: string; tags: string[] } {
   return { text, tags };
 }
 
+export const prefixKind = (raw: string): Kind | undefined => PREFIXES[raw.trim().charAt(0)];
+
 export function parseCapture(raw: string, fallback: Kind): Capture | null {
   const trimmed = raw.trim();
-  const prefixed = PREFIXES[trimmed.charAt(0)];
+  const prefixed = prefixKind(trimmed);
   const { text, tags } = splitTags(prefixed ? trimmed.slice(1) : trimmed);
   if (!text) return null;
   return { kind: prefixed ?? fallback, text, tags };
